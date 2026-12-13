@@ -366,11 +366,19 @@ namespace Profiler.Data
 		public override DataResponse Response { get; set; }
 	}
 
+	public static class EventMetric
+	{
+		public static readonly String[] Names = { "Allocs", "Misses" };
+		public static readonly String[] ToolTips = { "alloc, realloc and free calls", "cache misses" };
+		public static int Count { get { return Names.Length; } }
+	}
+
 	public class Entry : EventData, IComparable<Entry>
 	{
 		public EventDescription Description { get; private set; }
 		public int Depth { get; private set; }
 		public EventFrame Frame { get; set; }
+		public uint[] Metrics { get; set; } // null: no metric for this event
 
 		protected Entry() { }
 

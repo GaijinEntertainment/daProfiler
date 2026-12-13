@@ -323,6 +323,27 @@ namespace Profiler.Data
 			return result;
 		}
 
+		public uint MetricMask { get; private set; }
+
+		public void ReadMetrics(BinaryReader reader, uint mask, uint count)
+		{
+			MetricMask = mask;
+			for (int i = 0; mask != 0 && i < count; ++i)
+			{
+				uint[] values = new uint[EventMetric.Count];
+				int m = 0;
+				for (uint bits = mask; bits != 0; bits >>= 1, ++m)
+					if ((bits & 1) != 0)
+					{
+						uint value = Utils.ReadVlqUInt(reader);
+						if (m < values.Length)
+							values[m] = value;
+					}
+				if (i < Entries.Count) // the list ends at a broken event
+					Entries[i].Metrics = values;
+			}
+		}
+
 		public void MergeWith(EventFrame frame)
 		{
 			Categories.AddRange(frame.Categories);

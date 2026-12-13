@@ -601,6 +601,7 @@ namespace Profiler.Data
 	    public String uniqueRunName;
 		Dictionary<int, FrameGroup> groups = new Dictionary<int, FrameGroup>();
 		Dictionary<int, SummaryPack> summaries = new Dictionary<int, SummaryPack>();
+		EventFrame lastEventFrame = null;
 
 		public void AddGroup(FrameGroup group)
 		{
@@ -621,6 +622,7 @@ namespace Profiler.Data
 
 			groups.Clear();
 			summaries.Clear();
+			lastEventFrame = null;
 		}
 
 		public void UpdateName(String name, bool force = false)
@@ -632,6 +634,8 @@ namespace Profiler.Data
 
 		public void Add(DataResponse response)
 		{
+			EventFrame previousFrame = lastEventFrame;
+			lastEventFrame = null;
 			switch (response.ResponseType)
 			{
 				case DataResponse.Type.SummaryPack:
@@ -662,6 +666,7 @@ namespace Profiler.Data
 						EventFrame frame = new EventFrame(response, group);
 
 						group.AddFrame(frame);
+						lastEventFrame = frame;
 
 						if (group.Board.MainThreadIndex != -1 && group.Board.MainThreadIndex == frame.Header.ThreadIndex)
 						{
@@ -679,6 +684,19 @@ namespace Profiler.Data
 							}
 						}
 
+						break;
+					}
+
+				case DataResponse.Type.EventMetrics:
+					{
+						int id = response.Reader.ReadInt32();
+						int threadIndex = Utils.ReadVlqInt(response.Reader);
+						uint mask = Utils.ReadVlqUInt(response.Reader);
+						uint count = Utils.ReadVlqUInt(response.Reader);
+						if (previousFrame == null || previousFrame.Group.Board.ID != id || previousFrame.Header.ThreadIndex != threadIndex)
+							break;
+						previousFrame.ReadMetrics(response.Reader, mask, count);
+						previousFrame.Group.Responses.Add(response);
 						break;
 					}
 

@@ -294,6 +294,25 @@ namespace Profiler.Data
 			Entry = entry;
 		}
 
+		public bool HasMetric(int m)
+		{
+			return Entry.Metrics != null && (Entry.Frame.MetricMask & (1u << m)) != 0;
+		}
+
+		public uint Metric(int m)
+		{
+			return HasMetric(m) ? Entry.Metrics[m] : 0;
+		}
+
+		public uint MetricSelf(int m)
+		{
+			uint self = Metric(m);
+			foreach (EventNode child in Children)
+				if (child.Entry.Depth == Entry.Depth + 1) // deeper: the event between was cut
+					self -= Math.Min(self, child.Metric(m)); // clamped values: children can sum higher
+			return self;
+		}
+
 		public void ApplyTags(List<Tag> toAdd, ref int index)
 		{
 			if (index < toAdd.Count && toAdd[index].Start < Entry.Start)
