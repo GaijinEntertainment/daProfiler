@@ -763,7 +763,7 @@ namespace Profiler.Data
 
 						break;
 					}
-                case DataResponse.Type.UniqueEvents:
+                case DataResponse.Type.UniqueEventsBoard:
                     {
 						int id = response.Reader.ReadInt32();
 						if (groups.ContainsKey(id))

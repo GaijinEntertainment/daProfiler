@@ -27,7 +27,7 @@ namespace Profiler.Data
 		{
 			FrameDescriptionBoard,
 			EventFrame,
-			SamplingFrame,
+			Settings,
 			NullFrame,
 			ReportProgress,
 			Handshake,
@@ -40,7 +40,8 @@ namespace Profiler.Data
 			Heartbeat,
 			ReportLiveFrameTime,
 			Plugins,
-			UniqueEvents,
+			UniqueEventsBoard,
+			EventMetrics,
 
 			FiberSynchronizationData = 1 << 8,
 			SyscallPack,

@@ -338,8 +338,6 @@ namespace Profiler.Data
 
 	public class SamplingFrame : Frame
 	{
-		public override DataResponse.Type ResponseType { get { return DataResponse.Type.SamplingFrame; } }
-
 		public SamplingDescriptionBoard DescriptionBoard { get; private set; }
 
 		private Board<SamplingBoardItem, SamplingDescription, SamplingNode> board;

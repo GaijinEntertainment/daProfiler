@@ -26,7 +26,5 @@ namespace Profiler.Data
 			Group = group;
 			Response = response;
 		}
-
-		public abstract DataResponse.Type ResponseType { get; }
 	}
 }

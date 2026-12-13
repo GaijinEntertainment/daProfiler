@@ -14,11 +14,11 @@ namespace Profiler.Data
 		TAGS           = (1 << 3),
 		SAMPLING       = (1 << 4),
 		SAVE_SPIKES    = (1 << 5),
-		ETW            = (1 << 6),
-		ETW_IO         = (1 << 7),
-		ETW_SAMPLING   = (1 << 8),
-		ETW_SYS_CALLS  = (1 << 9),
-		ETW_PROCESSES  = (1 << 10),
-		ETW_CTX_SWITCH = (1 << 11),
+		PLATFORM_EVENTS    = (1 << 6),
+		UNIQUE_EVENTS      = (1 << 7),
+		CONTEXT_SWITCHES   = (1 << 8),
+		EVENT_ALLOCS       = (1 << 9),
+		EVENT_CACHE_MISSES = (1 << 10),
+		CONTINUOUS         = (1 << 21),
 	}
 }

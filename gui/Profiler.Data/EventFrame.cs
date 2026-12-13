@@ -76,8 +76,6 @@ namespace Profiler.Data
 
 	public class EventFrame : Frame, IDurable, IComparable<EventFrame>, INotifyPropertyChanged
 	{
-		public override DataResponse.Type ResponseType { get { return DataResponse.Type.EventFrame; } }
-
 		public FrameHeader Header { get; private set; }
 		public long Tick { get { return Header.Start; } }
 

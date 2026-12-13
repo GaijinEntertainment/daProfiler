@@ -106,10 +106,10 @@ namespace Profiler.ViewModels
 			new Flag("Tags", "Collect DA_PROFILE_TAG events", Mode.TAGS, true),
 			new Flag("GPU", "Collect GPU events", Mode.GPU, false),
 			new Flag("Spikes", "Auto save spikes", Mode.SAVE_SPIKES, true),
-			new Flag("ETW", "Sample using ETW CaptureTrace (kernel)", Mode.ETW, false),
-			new Flag("Switch Contexts", "Collect Switch Context events (kernel)", Mode.ETW_CTX_SWITCH, false),
-			new Flag("SysCalls", "Collect system calls (kernel)", Mode.ETW_SYS_CALLS, false),
-			new Flag("All Processes", "Collects information about other processes (thread pre-emption) (kernel)", Mode.ETW_PROCESSES, false),
+			new Flag("Unique events", "Collect DA_PROFILE_UNIQUE events (not on the timeline)", Mode.UNIQUE_EVENTS, true),
+			new Flag("Platform", "Send the events to the platform profiler too (PIX, Razor)", Mode.PLATFORM_EVENTS, false),
+			new Flag("Context switches", "Record the OS thread scheduling (Windows, admin only)", Mode.CONTEXT_SWITCHES, false),
+			new Flag("Allocations", "Count the alloc, realloc and free calls inside each event (not in release builds)", Mode.EVENT_ALLOCS, false),
 		});
 
 		public ObservableCollection<Flag> PluginsSettings { get; set; } = new ObservableCollection<Flag>();
@@ -250,9 +250,11 @@ namespace Profiler.ViewModels
 				flag.Notifier = this;
 		}
 
+		Mode unshownModeBits = Mode.OFF;
+
 		public CaptureSettings GetSettings()
 		{
-			CaptureSettings settings = new CaptureSettings();
+			CaptureSettings settings = new CaptureSettings { Mode = unshownModeBits };
 
 			foreach (Flag flag in FlagSettings)
 				if (flag.IsEnabled)
@@ -314,11 +316,15 @@ namespace Profiler.ViewModels
 
 		public void SetSettings(CaptureSettings settings)
 		{
-			foreach (Flag flag in FlagSettings)
-				flag.IsEnabled = (settings.Mode & flag.Mask) != 0;
-
 			INotifier old = notifier;
 			notifier = null;
+			unshownModeBits = settings.Mode;
+			foreach (Flag flag in FlagSettings)
+			{
+				flag.IsEnabled = (settings.Mode & flag.Mask) != 0;
+				unshownModeBits &= ~flag.Mask;
+			}
+
 			SamplingFrequencyHz = FrequencyToString(settings.SamplingFrequencyHz);
 			SpikeSamplingFrequencyHz = FrequencyToString(settings.SpikeSamplingFrequencyHz);
 			ThreadsSamplingRate.Value = settings.ThreadsSamplingRate;
