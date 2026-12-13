@@ -34,6 +34,7 @@ namespace Profiler.Data
 		public abstract String ToolTipName { get; }
 
 		public virtual List<Tag> Tags { get { return null; } set { } }
+		public virtual String MetricText { get { return null; } }
 		public virtual List<BaseTreeNode> ShadowNodes { get { return null; } }
 
 		public event PropertyChangedEventHandler PropertyChanged;
@@ -311,6 +312,18 @@ namespace Profiler.Data
 				if (child.Entry.Depth == Entry.Depth + 1) // deeper: the event between was cut
 					self -= Math.Min(self, child.Metric(m)); // clamped values: children can sum higher
 			return self;
+		}
+
+		public override String MetricText
+		{
+			get
+			{
+				String text = null;
+				for (int m = 0; m < EventMetric.Count; ++m)
+					if (Metric(m) != 0)
+						text = (text == null ? "" : text + "  ") + String.Format("{0} {1} self {2}", EventMetric.Names[m], Metric(m), MetricSelf(m));
+				return text;
+			}
 		}
 
 		public void ApplyTags(List<Tag> toAdd, ref int index)

@@ -165,6 +165,7 @@
                         <Label x:Name="SelfText" Grid.Column="0" Content="{Binding SelfDuration, Converter={StaticResource MsToStringConverter}, Mode=OneTime}" HorizontalAlignment="Right" Foreground="White" FontSize="7pt" ToolTip="Self Time" Margin="0,0,2,0" />
                         <Label Grid.Column="1" Content="{Binding Name, Mode=OneTime}" Margin="4,0,0,0" Style="{StaticResource LabelUnderscoreStyle}" ToolTip="{Binding ToolTipName, Mode=OneTime}" />
                         <Controls:TagsControl Grid.Column="2" x:Name="Tags" DataContext="{Binding Tags, Mode=OneTime}" Margin="4,0,0,0" />
+                        <TextBlock Grid.Column="4" Text="{Binding MetricText, Mode=OneTime}" ToolTip="{x:Static Profiler_Data:EventMetric.ToolTip}" Margin="4,0,2,0" VerticalAlignment="Center" Opacity="0.7" />
                     </Grid>
                     <HierarchicalDataTemplate.Triggers>
                         <DataTrigger Binding="{Binding IsChecked, ElementName=ShowPercentButton}" Value="True">

@@ -21,6 +21,16 @@ namespace Profiler.Data
 		}
 	}
 
+	[System.AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]
+	public class MetricColumn : Attribute
+	{
+		public int Index { get; private set; }
+		public MetricColumn(int index)
+		{
+			Index = index;
+		}
+	}
+
 	public interface IBoardItem
 	{
 		bool Match(String text);
@@ -89,11 +99,34 @@ namespace Profiler.Data
 		public double ChildTime { get; private set; }
 
 		public int Count { get; private set; }
+
+		[DisplayName("Allocs self"), MetricColumn(0)]
+		public long AllocsSelf { get { return metricSelf[0]; } }
+		[DisplayName("Allocs"), MetricColumn(0)]
+		public long Allocs { get { return metricTotal[0]; } }
+		[DisplayName("Misses self"), MetricColumn(1)]
+		public long MissesSelf { get { return metricSelf[1]; } }
+		[DisplayName("Misses"), MetricColumn(1)]
+		public long Misses { get { return metricTotal[1]; } }
+
 		public String Path { get { return Description.Path.ShortPath; } }
+
+		[HiddenColumn]
+		public uint MetricMask { get; private set; }
+		private long[] metricSelf = new long[EventMetric.Count];
+		private long[] metricTotal = new long[EventMetric.Count];
 
 		public override void Add(EventNode node)
 		{
 			base.Add(node);
+			for (int m = 0; m < EventMetric.Count; ++m)
+				if (node.HasMetric(m))
+				{
+					MetricMask |= 1u << m;
+					metricSelf[m] += node.MetricSelf(m);
+					if (!node.ExcludeFromTotal)
+						metricTotal[m] += node.Metric(m);
+				}
 			MaxTime = Math.Max(MaxTime, node.Entry.Duration);
 			ChildTime += node.ChildrenDuration;
 			SelfPercent += node.SelfPercent;

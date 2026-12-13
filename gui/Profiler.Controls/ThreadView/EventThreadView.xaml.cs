@@ -533,6 +533,8 @@ namespace Profiler.Controls
 			else
 			{
 				ThreadViewControl.ToolTipPanel = new ThreadViewControl.TooltipInfo { Text = String.Format("{0}   {1}", node.Name, Utils.ConvertMsToString(node.Duration)), Rect = rect, RowRect = rowRect };
+				if (node.MetricText is String metricText)
+					ThreadViewControl.ToolTipPanel.Texts.Add(metricText);
 				if (node.Tags != null)
 					foreach (var tag in node.Tags)
 					{

@@ -371,6 +371,7 @@ namespace Profiler.Data
 		public static readonly String[] Names = { "Allocs", "Misses" };
 		public static readonly String[] ToolTips = { "alloc, realloc and free calls", "cache misses" };
 		public static int Count { get { return Names.Length; } }
+		public static String ToolTip { get { return String.Join("\n", Names.Select((name, m) => name + ": " + ToolTips[m])); } }
 	}
 
 	public class Entry : EventData, IComparable<Entry>
